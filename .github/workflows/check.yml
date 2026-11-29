@@ -132,7 +132,7 @@ jobs:
               # artifact 列表可见后 deploy-pages 内部查询仍可能查不到，静置 15 秒再部署
               sleep 15
               exit 0
-              
+            fi              
             echo "Waiting for github-pages artifact... attempt ${i}/30"
             sleep 2
           done
