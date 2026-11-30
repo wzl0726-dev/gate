@@ -132,7 +132,7 @@ jobs:
               # artifact 列表可见后 deploy-pages 内部查询仍可能查不到，静置 15 秒再部署
               sleep 15
               exit 0
-            fi              
+            fi
             echo "Waiting for github-pages artifact... attempt ${i}/30"
             sleep 2
           done
@@ -142,28 +142,28 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-continue-on-error: true
+        continue-on-error: true
 
       - name: Wait before retry deploy
-      if: steps.deployment.outcome == 'failure'
-      run: sleep 30
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
 
-            - name: Retry Deploy to GitHub Pages
-            id: deployment_retry
-            if: steps.deployment.outcome == 'failure'
-            uses: actions/deploy-pages@v4
+      - name: Retry Deploy to GitHub Pages
+        id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
 
-                  - name: Check deployment succeeded
-                  if: always()
-                  run: |
-                  if [ "${{ steps.deployment.outcome }}" = "success" ] || [ "${{ steps.deployment_retry.outcome }}" = "success" ]; then
-                    echo "GitHub Pages deployment succeeded."
-                    exit 0
-                  fi
-                  echo "::error::GitHub Pages deployment failed on both attempts."
-                  exit 1
+      - name: Check deployment succeeded
+        if: always()
+        run: |
+          if [ "${{ steps.deployment.outcome }}" = "success" ] || [ "${{ steps.deployment_retry.outcome }}" = "success" ]; then
+            echo "GitHub Pages deployment succeeded."
+            exit 0
+          fi
+          echo "::error::GitHub Pages deployment failed on both attempts."
+          exit 1
+
       - name: Show site URL
         run: |
           echo "订阅地址：https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/nodes.txt"
           echo "仪表盘：  https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
-      
